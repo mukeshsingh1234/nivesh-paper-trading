@@ -33,11 +33,44 @@
   --shadow-lg: 0 20px 44px -14px rgb(0 0 0 / 0.75);
 }
 
-/* Colour palettes (picked under Profile → Appearance). Ocean is the default.
+/* Colour palettes (picked under Profile → Appearance). Emerald is the default.
    Each sets surfaces, text and accent for light and dark mode. */
 :root,
-[data-palette="ocean"][data-theme="light"],
+[data-palette="emerald"][data-theme="light"],
 :root:not([data-palette])[data-theme="light"] {
+  --bg: #f4f8f5;
+  --surface: #ffffff;
+  --surface-2: #eaf2ec;
+  --surface-hover: #f6faf7;
+  --border: #dce8df;
+  --border-strong: #c3d6c8;
+  --text: #0c1f16;
+  --text-2: #415a4c;
+  --text-3: #4f6257;
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-soft: #e1f4ea;
+  --on-accent: #ffffff;
+}
+
+[data-palette="emerald"][data-theme="dark"],
+:root:not([data-palette])[data-theme="dark"] {
+  --bg: #06120d;
+  --surface: #0c1b14;
+  --surface-2: #12251c;
+  --surface-hover: #0f2018;
+  --border: #1a3227;
+  --border-strong: #284a3a;
+  --text: #e3f0e8;
+  --text-2: #9fb9aa;
+  --text-3: #7c9688;
+  --accent: #10b981;
+  --accent-hover: #34d399;
+  --accent-soft: #0b3325;
+  --on-accent: #022c22;
+}
+
+[data-palette="ocean"][data-theme="light"] {
   --bg: #f3f6fb;
   --surface: #ffffff;
   --surface-2: #eaf0f8;
@@ -53,8 +86,7 @@
   --on-accent: #ffffff;
 }
 
-[data-palette="ocean"][data-theme="dark"],
-:root:not([data-palette])[data-theme="dark"] {
+[data-palette="ocean"][data-theme="dark"] {
   --bg: #070d1a;
   --surface: #0d1627;
   --surface-2: #142036;

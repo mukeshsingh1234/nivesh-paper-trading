@@ -5,7 +5,8 @@ import { PALETTES } from "../lib/palettes";
 // index.html applies the saved values before the first paint, so nothing flashes.
 
 const THEME_KEY = "nivesh-theme";
-const PALETTE_KEY = "nivesh-palette";
+// v2: Emerald became the default; the new key lets every browser switch to it once.
+const PALETTE_KEY = "nivesh-palette-v2";
 
 const initialTheme = () => {
   const saved = localStorage.getItem(THEME_KEY);
