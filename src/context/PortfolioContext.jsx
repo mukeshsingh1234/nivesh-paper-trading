@@ -1,9 +1,20 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { STARTING_CASH } from "../config";
 import { FUNDS } from "../data/stocks";
 import { useMarket } from "./MarketContext";
 import { useToast } from "./ToastContext";
 import { formatINR } from "../lib/format";
+import {
+  freshAccount,
+  newOrder,
+  addShares,
+  removeShares,
+  reservedShares,
+  isWholeQty,
+  findFills,
+  findAlertHits,
+  applyFills,
+  applyAlertHits,
+} from "../lib/account";
 import { addFundUnits, addMonth, nextOnOrAfter, processDueSips, todayKey } from "../lib/sip";
 
 // Paper-trading account: virtual cash, stock and fund holdings, pending limit
@@ -19,17 +30,6 @@ import { addFundUnits, addMonth, nextOnOrAfter, processDueSips, todayKey } from 
 
 const SIP_CHECK_MS = 30_000;
 
-const freshAccount = () => ({
-  cash: STARTING_CASH,
-  holdings: {}, // symbol -> { qty, avgPrice }
-  funds: {}, // fund id -> { units, avgNav }
-  pending: [], // { id, time, side, symbol, qty, limit }
-  sips: [], // { id, fundId, amount, day, status, created, nextDate, paid, skipped }
-  alerts: [], // { id, symbol, direction, price, created, triggeredAt?, triggeredPrice? }
-  orders: [], // newest first
-  watchlist: ["RELIANCE", "TCS", "HDFCBANK", "INFY"],
-});
-
 const loadAccount = (storageKey) => {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -39,93 +39,7 @@ const loadAccount = (storageKey) => {
   }
 };
 
-const newOrder = (side, kind, symbol, qty, price) => ({
-  id: crypto.randomUUID(),
-  time: new Date().toISOString(),
-  side,
-  kind, // MARKET | LIMIT | FUND | SIP
-  symbol,
-  qty,
-  price,
-  total: qty * price,
-});
-
-// Pure helpers: each takes an account and returns part of the next one.
-const addShares = (acc, symbol, qty, price) => {
-  const held = acc.holdings[symbol] ?? { qty: 0, avgPrice: 0 };
-  const totalQty = held.qty + qty;
-  return {
-    ...acc.holdings,
-    [symbol]: { qty: totalQty, avgPrice: (held.qty * held.avgPrice + qty * price) / totalQty },
-  };
-};
-
-const removeShares = (acc, symbol, qty) => {
-  const holdings = { ...acc.holdings };
-  const remaining = holdings[symbol].qty - qty;
-  if (remaining === 0) delete holdings[symbol];
-  else holdings[symbol] = { ...holdings[symbol], qty: remaining };
-  return holdings;
-};
-
-/** Shares of `symbol` held back by pending sell limits. */
-const reservedShares = (pending, symbol) =>
-  pending.filter((p) => p.side === "SELL" && p.symbol === symbol).reduce((sum, p) => sum + p.qty, 0);
-
-const isWholeQty = (qty) => Number.isInteger(qty) && qty >= 1;
-
 const fundName = (id) => FUNDS.find((f) => f.id === id)?.name ?? id;
-
-/** Limit orders whose price has been reached in `quotes`. */
-const findFills = (pending, quotes) =>
-  pending
-    .map((order) => ({ order, price: quotes[order.symbol]?.price }))
-    .filter(({ order, price }) =>
-      price !== undefined && (order.side === "BUY" ? price <= order.limit : price >= order.limit));
-
-/** Untriggered alerts whose price has been crossed in `quotes`. */
-const findAlertHits = (alerts, quotes) =>
-  alerts
-    .filter((a) => !a.triggeredAt)
-    .map((alert) => ({ alert, price: quotes[alert.symbol]?.price }))
-    .filter(({ alert, price }) =>
-      price !== undefined && (alert.direction === "ABOVE" ? price >= alert.price : price <= alert.price));
-
-const applyFills = (acc, fills) => {
-  let next = acc;
-  for (const { order, price } of fills) {
-    if (!next.pending.some((p) => p.id === order.id)) continue; // already handled
-    const pending = next.pending.filter((p) => p.id !== order.id);
-    const filled = newOrder(order.side, "LIMIT", order.symbol, order.qty, price);
-    next = order.side === "BUY"
-      ? {
-          ...next,
-          pending,
-          // Cash was reserved at the limit price; return the difference.
-          cash: next.cash + order.qty * (order.limit - price),
-          holdings: addShares(next, order.symbol, order.qty, price),
-          orders: [filled, ...next.orders],
-        }
-      : {
-          ...next,
-          pending,
-          cash: next.cash + order.qty * price,
-          holdings: removeShares(next, order.symbol, order.qty),
-          orders: [filled, ...next.orders],
-        };
-  }
-  return next;
-};
-
-const applyAlertHits = (acc, hits) => {
-  const byId = new Map(hits.map((h) => [h.alert.id, h.price]));
-  const time = new Date().toISOString();
-  return {
-    ...acc,
-    alerts: acc.alerts.map((a) =>
-      byId.has(a.id) && !a.triggeredAt ? { ...a, triggeredAt: time, triggeredPrice: byId.get(a.id) } : a),
-  };
-};
 
 const sipToast = (event) =>
   event.type === "paid"
