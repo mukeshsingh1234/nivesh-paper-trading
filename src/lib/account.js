@@ -1,4 +1,4 @@
-import { STARTING_CASH } from "../config";
+import { STARTING_CASH } from "../config.js";
 
 // Pure paper-account rules, kept free of React so they can be unit tested.
 // Each function takes account data and returns new data; nothing is mutated.

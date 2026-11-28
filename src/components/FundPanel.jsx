@@ -22,6 +22,7 @@ export default function FundPanel({ fund, nav }) {
   const [payNow, setPayNow] = useState(true);
   const [amountText, setAmountText] = useState(() => defaultAmount(fund));
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const held = funds[fund.id];
   const heldValue = held ? held.units * nav : 0;
@@ -36,9 +37,13 @@ export default function FundPanel({ fund, nav }) {
     setAmountText(next === "INVEST" ? defaultAmount(fund) : "");
   };
 
-  const run = (all) => {
+  const run = async (all) => {
+    setBusy(true);
+    const result = await (isSip
+      ? startSip(fund, amount, sipDay, payNow)
+      : isInvest ? investFund(fund, amount) : redeemFund(fund, amount, all));
+    setBusy(false);
     if (isSip) {
-      const result = startSip(fund, amount, sipDay, payNow);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -48,7 +53,6 @@ export default function FundPanel({ fund, nav }) {
       return;
     }
 
-    const result = isInvest ? investFund(fund, amount, nav) : redeemFund(fund, amount, nav, all);
     if (!result.ok) {
       setError(result.error);
       return;
@@ -147,11 +151,11 @@ export default function FundPanel({ fund, nav }) {
 
       {error && <p className="form-error">{error}</p>}
 
-      <button type="submit" className={`btn btn-block ${isInvest ? "btn-buy" : "btn-sell"}`}>
+      <button type="submit" className={`btn btn-block ${isInvest ? "btn-buy" : "btn-sell"}`} disabled={busy}>
         {isSip ? "Start SIP" : isInvest ? "Invest now" : "Redeem"}
       </button>
       {!isInvest && held && (
-        <button type="button" className="btn btn-soft btn-block" onClick={() => run(true)}>
+        <button type="button" className="btn btn-soft btn-block" onClick={() => run(true)} disabled={busy}>
           Redeem all · {formatINR(heldValue)}
         </button>
       )}

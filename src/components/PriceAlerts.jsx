@@ -54,9 +54,9 @@ export default function PriceAlerts({ stock, price }) {
     ? `Alerts you when the price ${target > price ? "rises" : "falls"} to ${formatINR(target)} (${(((target - price) / price) * 100).toFixed(2)}%).`
     : "Enter a price above or below the current price.";
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    const result = addAlert(stock.symbol, target, price);
+    const result = await addAlert(stock.symbol, target);
     if (!result.ok) {
       setError(result.error);
       return;

@@ -21,6 +21,7 @@ export default function TradePanel({ stock, price }) {
   const [qtyText, setQtyText] = useState("1");
   const [limitText, setLimitText] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const qty = Number(qtyText);
   const limit = Number(limitText);
@@ -42,11 +43,13 @@ export default function TradePanel({ stock, price }) {
     if (next === "LIMIT" && !limitText) setLimitText(toTick(price));
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    const result = isLimit
+    setBusy(true);
+    const result = await (isLimit
       ? placeLimit(side, stock.symbol, qty, limit)
-      : isBuy ? buy(stock.symbol, qty, price) : sell(stock.symbol, qty, price);
+      : isBuy ? buy(stock.symbol, qty) : sell(stock.symbol, qty));
+    setBusy(false);
     if (!result.ok) {
       setError(result.error);
       return;
@@ -55,7 +58,7 @@ export default function TradePanel({ stock, price }) {
     setQtyText("1");
     showToast(isLimit
       ? `Limit ${isBuy ? "buy" : "sell"} placed: ${qty} ${stock.symbol} at ${formatINR(limit)}`
-      : `${isBuy ? "Bought" : "Sold"} ${qty} ${stock.symbol} at ${formatINR(price)}`);
+      : `${isBuy ? "Bought" : "Sold"} ${qty} ${stock.symbol} at ${formatINR(result.price)}`);
   };
 
   return (
@@ -132,7 +135,7 @@ export default function TradePanel({ stock, price }) {
 
       {error && <p className="form-error">{error}</p>}
 
-      <button type="submit" className={`btn btn-block ${isBuy ? "btn-buy" : "btn-sell"}`}>
+      <button type="submit" className={`btn btn-block ${isBuy ? "btn-buy" : "btn-sell"}`} disabled={busy}>
         {isLimit ? "Place limit " : ""}{isBuy ? "buy" : "sell"} · {stock.symbol}
       </button>
 

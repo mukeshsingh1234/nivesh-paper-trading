@@ -15,8 +15,8 @@ export default function PendingOrders({ symbol, showStock = true }) {
 
   if (list.length === 0) return null;
 
-  const cancel = (order) => {
-    cancelPending(order.id);
+  const cancel = async (order) => {
+    if (!(await cancelPending(order.id)).ok) return;
     showToast(`Cancelled limit ${order.side === "BUY" ? "buy" : "sell"} for ${order.qty} ${order.symbol}`);
   };
 

@@ -1,8 +1,8 @@
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "./components/Layout";
-import { EmptyState } from "./components/ui";
+import { EmptyState, Splash } from "./components/ui";
 import { useAuth } from "./context/AuthContext";
-import { accountStorageKey } from "./lib/accounts";
+import { MarketProvider } from "./context/MarketContext";
 import { PortfolioProvider } from "./context/PortfolioContext";
 import Home from "./pages/Home";
 import Stocks from "./pages/Stocks";
@@ -23,15 +23,18 @@ function NotFound() {
   );
 }
 
-/** Signed-in area: each user gets their own paper account; signed-out visitors go to the login page. */
+/** Signed-in area: live market plus this user's account; signed-out visitors go to the login page. */
 function SignedIn() {
   const { user } = useAuth();
   const location = useLocation();
+  if (user === undefined) return <Splash title="Loading…" />;
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
   return (
-    <PortfolioProvider key={user.id} storageKey={accountStorageKey(user)}>
-      <Layout />
-    </PortfolioProvider>
+    <MarketProvider key={user.id}>
+      <PortfolioProvider>
+        <Layout />
+      </PortfolioProvider>
+    </MarketProvider>
   );
 }
 
@@ -39,6 +42,7 @@ function SignedIn() {
 function SignedOut({ children }) {
   const { user } = useAuth();
   const location = useLocation();
+  if (user === undefined) return <Splash title="Loading…" />;
   if (user) return <Navigate to={location.state?.from?.pathname ?? "/"} replace />;
   return children;
 }

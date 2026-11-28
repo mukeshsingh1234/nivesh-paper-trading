@@ -1,39 +1,35 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { FUNDS, INDICES, STOCKS } from "../data/stocks";
-import { generateSeries, seededRandom } from "../lib/random";
-import { RANGES, TICK_MS } from "../config";
+import { FUNDS, STOCKS } from "../data/stocks";
+import { generateSeries } from "../lib/random";
+import { RANGES } from "../config";
+import { api } from "../services/api";
+import { Splash } from "../components/ui";
 
-// Simulated market: every TICK_MS each price takes a small random step.
-// Swap this file for a real data feed (a broker API's WebSocket) later;
-// the rest of the app only uses getQuote / getFund / getIndex / getHistory.
+// Live market from the server. Loads a snapshot, then follows the server's event
+// stream: "prices" every tick, plus "account" and "notice" events for this user,
+// which other providers can listen to through onEvent().
 
 const MAX_DAY_POINTS = 240;
 const historyCache = new Map();
-
-// Funds are keyed by id and priced by NAV; give them the same shape as stocks.
-const FUND_ITEMS = FUNDS.map((f) => ({ symbol: f.id, price: f.nav }));
-const BASE_PRICE = Object.fromEntries([...STOCKS, ...FUND_ITEMS].map((i) => [i.symbol, i.price]));
-
-const createQuote = (item, volatility) => {
-  const day = generateSeries(`${item.symbol}-1D`, item.price, RANGES["1D"].points, volatility);
-  const gap = (seededRandom(`${item.symbol}-gap`)() - 0.5) * volatility * 4;
-  return { price: item.price, prevClose: day[0] / (1 + gap), day };
-};
-
-const createAll = (items, volatility = RANGES["1D"].volatility) =>
-  Object.fromEntries(items.map((item) => [item.symbol, createQuote(item, volatility)]));
-
-const step = (quote, size) => {
-  const price = Math.max(1, quote.price * (1 + (Math.random() - 0.5) * 2 * size));
-  return { ...quote, price, day: [...quote.day.slice(-(MAX_DAY_POINTS - 1)), price] };
-};
-
-const stepAll = (quotes, size) =>
-  Object.fromEntries(Object.entries(quotes).map(([symbol, quote]) => [symbol, step(quote, size)]));
+const BASE_PRICE = Object.fromEntries([...STOCKS.map((s) => [s.symbol, s.price]), ...FUNDS.map((f) => [f.id, f.nav])]);
 
 const withChange = (quote) => {
   const change = quote.price - quote.prevClose;
   return { ...quote, change, changePct: (change / quote.prevClose) * 100 };
+};
+
+/** Applies one tick of latest prices to a group of quotes. */
+const applyPrices = (group, prices) => {
+  if (!prices) return group;
+  const next = { ...group };
+  for (const [symbol, price] of Object.entries(prices)) {
+    const q = next[symbol];
+    if (!q) continue;
+    const day = q.day.length >= MAX_DAY_POINTS ? q.day.slice(1) : q.day.slice();
+    day.push(price);
+    next[symbol] = { ...q, price, day };
+  }
+  return next;
 };
 
 /** Long-range history that ends at the live price. Funds move about a third as much as stocks. */
@@ -50,57 +46,72 @@ const historyFor = (symbol, quote, range, scale) => {
 const MarketContext = createContext(null);
 
 export function MarketProvider({ children }) {
-  const [quotes, setQuotes] = useState(() => createAll(STOCKS));
-  const quotesRef = useRef(quotes);
-  const listeners = useRef(new Set());
-  const [fundQuotes, setFundQuotes] = useState(() => createAll(FUND_ITEMS, RANGES["1D"].volatility / 3));
-  const fundQuotesRef = useRef(fundQuotes);
-  const [indexQuotes, setIndexQuotes] = useState(() => createAll(INDICES));
+  const [market, setMarket] = useState(null); // { stocks, funds, indices }
+  const [error, setError] = useState("");
+  const [live, setLive] = useState(true);
+  const listeners = useRef(new Map()); // event type -> Set of callbacks
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      const next = stepAll(quotesRef.current, 0.0012);
-      quotesRef.current = next;
-      setQuotes(next);
-      listeners.current.forEach((listener) => listener(next));
-      const nextFunds = stepAll(fundQuotesRef.current, 0.0003);
-      fundQuotesRef.current = nextFunds;
-      setFundQuotes(nextFunds);
-      setIndexQuotes((current) => stepAll(current, 0.0004));
-    }, TICK_MS);
-    return () => clearInterval(timer);
+    let alive = true;
+    let source = null;
+
+    api("/market")
+      .then((snapshot) => {
+        if (!alive) return;
+        setMarket(snapshot);
+        source = new EventSource("/api/stream");
+        source.addEventListener("open", () => setLive(true));
+        source.addEventListener("error", () => setLive(false));
+        source.addEventListener("prices", (e) => {
+          const prices = JSON.parse(e.data);
+          setMarket((m) => ({
+            stocks: applyPrices(m.stocks, prices.stocks),
+            funds: applyPrices(m.funds, prices.funds),
+            indices: applyPrices(m.indices, prices.indices),
+          }));
+          listeners.current.get("prices")?.forEach((fn) => fn(prices));
+        });
+        for (const type of ["account", "notice"]) {
+          source.addEventListener(type, (e) => {
+            const data = JSON.parse(e.data);
+            listeners.current.get(type)?.forEach((fn) => fn(data));
+          });
+        }
+      })
+      .catch((err) => alive && setError(err.message));
+
+    return () => {
+      alive = false;
+      source?.close();
+    };
   }, []);
 
-  /** Call `listener(quotes)` after every stock price tick. Returns an unsubscribe function. */
-  const onTick = useCallback((listener) => {
-    listeners.current.add(listener);
-    return () => listeners.current.delete(listener);
+  /** Listen for a server event ("prices", "account" or "notice"). Returns an unsubscribe function. */
+  const onEvent = useCallback((type, fn) => {
+    if (!listeners.current.has(type)) listeners.current.set(type, new Set());
+    listeners.current.get(type).add(fn);
+    return () => listeners.current.get(type).delete(fn);
   }, []);
 
-  /** Latest NAV right now, for use outside render (timers, event handlers). */
-  const latestNav = useCallback((id) => fundQuotesRef.current[id]?.price ?? 0, []);
+  const stocks = market?.stocks;
+  const funds = market?.funds;
+  const indices = market?.indices;
 
-  const getQuote = useCallback((symbol) => {
-    const quote = quotes[symbol];
-    return quote ? withChange(quote) : null;
-  }, [quotes]);
-
-  /** A fund's live NAV, in the same shape as a stock quote (price = NAV). */
-  const getFund = useCallback((id) => {
-    const quote = fundQuotes[id];
-    return quote ? withChange(quote) : null;
-  }, [fundQuotes]);
-
-  const getIndex = useCallback((symbol) => withChange(indexQuotes[symbol]), [indexQuotes]);
+  const getQuote = useCallback((symbol) => (stocks?.[symbol] ? withChange(stocks[symbol]) : null), [stocks]);
+  const getFund = useCallback((id) => (funds?.[id] ? withChange(funds[id]) : null), [funds]);
+  const getIndex = useCallback((symbol) => withChange(indices[symbol]), [indices]);
 
   const getHistory = useCallback((symbol, range) => {
-    if (quotes[symbol]) return historyFor(symbol, quotes[symbol], range, 1);
-    if (fundQuotes[symbol]) return historyFor(symbol, fundQuotes[symbol], range, 0.35);
+    if (stocks?.[symbol]) return historyFor(symbol, stocks[symbol], range, 1);
+    if (funds?.[symbol]) return historyFor(symbol, funds[symbol], range, 0.35);
     return [];
-  }, [quotes, fundQuotes]);
+  }, [stocks, funds]);
+
+  if (error) return <Splash title="Couldn't load the market">{error}</Splash>;
+  if (!market) return <Splash title="Loading market…" />;
 
   return (
-    <MarketContext.Provider value={{ getQuote, getFund, getIndex, getHistory, onTick, latestNav }}>
+    <MarketContext.Provider value={{ getQuote, getFund, getIndex, getHistory, onEvent, live }}>
       {children}
     </MarketContext.Provider>
   );

@@ -14,11 +14,14 @@ export default function SipList({ fundId }) {
 
   if (list.length === 0) return null;
 
-  const cancel = (sip, name) => {
-    if (window.confirm(`Cancel the ${formatINR(sip.amount)} monthly SIP in ${name}? Units you already hold stay in your portfolio.`)) {
-      cancelSip(sip.id);
-      showToast("SIP cancelled");
-    }
+  const cancel = async (sip, name) => {
+    if (!window.confirm(`Cancel the ${formatINR(sip.amount)} monthly SIP in ${name}? Units you already hold stay in your portfolio.`)) return;
+    if ((await cancelSip(sip.id)).ok) showToast("SIP cancelled");
+  };
+
+  const toggle = async (sip) => {
+    const active = sip.status === "ACTIVE";
+    if ((await (active ? pauseSip(sip.id) : resumeSip(sip.id))).ok) showToast(active ? "SIP paused" : "SIP resumed");
   };
 
   return (
@@ -41,11 +44,11 @@ export default function SipList({ fundId }) {
               </small>
             </span>
             {active ? (
-              <button type="button" className="icon-btn small" onClick={() => { pauseSip(sip.id); showToast("SIP paused"); }} aria-label={`Pause SIP in ${name}`} title="Pause">
+              <button type="button" className="icon-btn small" onClick={() => toggle(sip)} aria-label={`Pause SIP in ${name}`} title="Pause">
                 <Pause size={15} />
               </button>
             ) : (
-              <button type="button" className="icon-btn small" onClick={() => { resumeSip(sip.id); showToast("SIP resumed"); }} aria-label={`Resume SIP in ${name}`} title="Resume">
+              <button type="button" className="icon-btn small" onClick={() => toggle(sip)} aria-label={`Resume SIP in ${name}`} title="Resume">
                 <Play size={15} />
               </button>
             )}

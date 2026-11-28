@@ -1942,3 +1942,52 @@
     display: none;
   }
 }
+
+/* Dark mode: the bright up/down colours need dark text on buttons to stay readable. */
+[data-theme="dark"] .btn-buy {
+  color: #06231a;
+}
+
+[data-theme="dark"] .btn-sell {
+  color: #2a0b0b;
+}
+
+/* ---------- Loading / offline splash ---------- */
+.splash {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.splash strong {
+  font-size: 17px;
+  color: var(--text);
+}
+
+.splash p {
+  max-width: 36em;
+  font-size: 14px;
+}
+
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+code {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.92em;
+}

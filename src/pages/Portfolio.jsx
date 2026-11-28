@@ -50,15 +50,13 @@ export default function Portfolio() {
   const monthlySip = sips.filter((s) => s.status === "ACTIVE").reduce((sum, s) => sum + s.amount, 0);
   const showToast = useToast();
 
-  const add = (amount) => {
-    addFunds(amount);
-    showToast(`Added ${formatINRWhole(amount)} virtual money`);
+  const add = async (amount) => {
+    if ((await addFunds(amount)).ok) showToast(`Added ${formatINRWhole(amount)} virtual money`);
   };
 
-  const reset = () => {
+  const reset = async () => {
     if (window.confirm(`Reset your paper account? Holdings, open orders and history will be cleared and your balance set back to ${formatINRWhole(STARTING_CASH)}.`)) {
-      resetAccount();
-      showToast("Paper account reset");
+      if ((await resetAccount()).ok) showToast("Paper account reset");
     }
   };
 

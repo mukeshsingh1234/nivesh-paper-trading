@@ -8,8 +8,8 @@ export function Logo() {
     <span className="logo">
       <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
         <rect width="32" height="32" rx="9" fill="var(--accent)" />
-        <path d="M7 21.5l6-6 4 4 8-9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="25" cy="10.5" r="2.2" fill="#fff" />
+        <path d="M7 21.5l6-6 4 4 8-9" fill="none" stroke="var(--on-accent)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="25" cy="10.5" r="2.2" fill="var(--on-accent)" />
       </svg>
       <span className="logo-text">{APP_NAME}</span>
     </span>
@@ -71,6 +71,17 @@ export function EmptyState({ icon: Icon, title, children }) {
   return (
     <div className="empty-state">
       {Icon && <Icon size={28} />}
+      <strong>{title}</strong>
+      {children && <p>{children}</p>}
+    </div>
+  );
+}
+
+/** Full-page message while something loads, or when it can't. */
+export function Splash({ title, children }) {
+  return (
+    <div className="splash" role="status">
+      <Logo />
       <strong>{title}</strong>
       {children && <p>{children}</p>}
     </div>

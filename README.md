@@ -1,48 +1,75 @@
 # Nivesh · paper trading
 
-A practice investing app for Indian stocks and mutual funds. Prices are simulated
-and every trade uses virtual money, so nothing here is real or investment advice.
+A practice investing app for Indian stocks and mutual funds, with a Node.js
+backend and a SQLite database. Prices are simulated and every trade uses
+virtual money, so nothing here is real or investment advice.
 
 ## Run it
 
+Needs Node.js 22.13 or newer (SQLite is built in, so there's nothing else to install).
+
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
+npm run dev      # API on :4000 and the web app on http://localhost:5173
+npm test         # unit and server tests (in-memory database)
 npm run lint
+npm start        # production: builds the web app, then serves everything from :4000
 ```
+
+The database file is created at `server/data/nivesh.db` on first run (git ignores it).
+Delete that file to start over with no users. Environment variables:
+
+| Variable | Default | |
+|---|---|---|
+| `PORT` | `4000` | API port |
+| `DB_PATH` | `server/data/nivesh.db` | SQLite file (`:memory:` for a throwaway database) |
+| `NODE_ENV` | | Set to `production` to mark the session cookie `Secure` (needs HTTPS) |
 
 ## What you can do
 
-- **Accounts**: register, sign in, or continue as guest. Each account has its own
-  practice portfolio. Accounts live only in this browser (no server). Passwords are
-  hashed with PBKDF2, but this is a practice app, so don't reuse a real password.
-  The guest account keeps any data saved before accounts existed.
-- **Explore**: market indices, top gainers and losers, your watchlist and sample news.
-- **Stocks**: filter by sector, sort, and open any stock for a live chart (1D–5Y).
-- **Trade**: market orders fill instantly. Limit orders wait until the price reaches
-  your limit. A buy limit sets its amount aside from your balance, and a sell limit
-  holds back its shares. You can cancel open orders from the stock page or the portfolio.
-- **Mutual funds**: open a fund to see its NAV chart, make a one-time investment,
-  or redeem part or all of it.
-- **Monthly SIPs**: pick an amount and a date (1st–28th). Instalments follow the real
-  calendar. Missed dates are caught up when you next open the app (up to 12 at once),
-  and an instalment is skipped if your balance is short. SIPs can be paused, resumed or cancelled.
-- **Price alerts**: set a price on any stock's page and get a pop-up when the price
-  reaches it. All alerts are listed on the Watchlist page.
-- **Portfolio**: current value, today's P&L, an allocation bar (cash included),
-  stock and fund holdings, SIPs, open orders and order history (with CSV export).
-  You can add virtual money or reset.
-- Light and dark themes. Everything is saved in this browser's localStorage.
+- **Accounts**: register and sign in. Passwords are hashed with scrypt, and sessions
+  are random tokens in an httpOnly cookie (the database stores only their hashes).
+  Sign-in and sign-up are rate-limited.
+- **Live market**: the server simulates prices for everyone and streams them to the
+  browser (server-sent events) every 2 seconds. Prices are saved, so a restart picks
+  up where it left off.
+- **Trade**: market orders fill at the server's price. Limit orders reserve cash or
+  shares and fill on the server when the price gets there, even if the app is closed.
+- **Mutual funds**: NAV charts, one-time investments, redemptions, and **monthly SIPs**
+  that the server pays on their dates (skipped if your balance is short).
+- **Price alerts**: checked on the server; you get a pop-up when you're online.
+- **Portfolio**: value, today's P&L, allocation, holdings, SIPs, open orders,
+  and order history with CSV export. Changes show up live in all your open tabs.
+- Light and dark themes ("Teal & ink"); all colours are in `src/index.css`.
 
 ## Where things live
 
 | Path | What |
 |---|---|
-| `src/config.js` | App name, starting cash, tick speed, chart ranges |
+| `server/index.js` | Express app: routes, live stream, serves `dist/` in production |
+| `server/db.js` | SQLite schema |
+| `server/market.js` | Price simulator |
+| `server/engine.js` | Fills limit orders, fires alerts, pays SIPs |
+| `server/actions.js` | Account actions and their validation |
+| `server/store.js` | Loads and saves accounts |
+| `server/auth.js` | Passwords, sessions, auth middleware |
+| `src/lib/` | Rules shared by server and browser (account, SIP schedule, formatting) |
+| `src/context/` | Browser state: auth, live market, account |
+| `src/pages/`, `src/components/` | Screens and shared pieces |
 | `src/data/stocks.js` | Sample stocks, indices, funds and news |
-| `src/context/MarketContext.jsx` | Price simulator (swap for a real feed later) |
-| `src/context/PortfolioContext.jsx` | Account: cash, holdings, funds, limit orders |
-| `src/pages/` | One file per screen |
-| `src/components/` | Shared pieces: charts, trade and fund panels, layout |
-| `src/index.css`, `src/styles/app.css` | Theme tokens, then all app styles |
+
+## API
+
+All account routes need a session cookie. Errors come back as `{ "error": "message" }`.
+
+| Method | Path | |
+|---|---|---|
+| POST | `/api/auth/register` | `{ name, email, password }` |
+| POST | `/api/auth/login` | `{ email, password }` |
+| POST | `/api/auth/logout` | |
+| GET | `/api/auth/me` | Current user or `null` |
+| DELETE | `/api/auth/account` | Delete the account and all its data |
+| GET | `/api/market` | Current quotes with today's price series |
+| GET | `/api/stream` | Server-sent events: `prices`, `account`, `notice` |
+| GET | `/api/account` | The full paper account |
+| POST | `/api/account/:action` | `buy`, `sell`, `placeLimit`, `cancelPending`, `investFund`, `redeemFund`, `startSip`, `pauseSip`, `resumeSip`, `cancelSip`, `addAlert`, `removeAlert`, `clearTriggeredAlerts`, `toggleWatch`, `addFunds`, `resetAccount` |

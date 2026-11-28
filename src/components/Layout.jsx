@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Briefcase, ChartLine, ChartPie, Compass, LogOut, Moon, Search, Star, Sun, UserRound, Wallet } from "lucide-react";
+import { Briefcase, ChartLine, ChartPie, Compass, LogOut, Moon, Search, Star, Sun, UserRound, Wallet, WifiOff } from "lucide-react";
 import { Logo, StockLogo } from "./ui";
 import { STOCKS } from "../data/stocks";
 import { usePortfolio } from "../context/PortfolioContext";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
+import { useMarket } from "../context/MarketContext";
 import { formatINRWhole } from "../lib/format";
 import { APP_NAME } from "../config";
 
@@ -92,7 +93,7 @@ function UserMenu() {
         <div className="menu" role="menu">
           <div className="menu-head">
             <strong>{user.name}</strong>
-            <small>{user.guest ? "Guest account" : user.email}</small>
+            <small>{user.email}</small>
           </div>
           <Link to="/profile" className="menu-item" role="menuitem" onClick={() => setOpen(false)}><UserRound size={16} />Profile</Link>
           <button className="menu-item" role="menuitem" onClick={logout}><LogOut size={16} />Sign out</button>
@@ -105,9 +106,15 @@ function UserMenu() {
 export default function Layout() {
   const { theme, toggleTheme } = useTheme();
   const { cash } = usePortfolio();
+  const { live } = useMarket();
 
   return (
     <div className="app-shell">
+      {!live && (
+        <div className="offline-banner" role="status">
+          <WifiOff size={15} />Lost connection to the server. Reconnecting… Prices and orders will catch up.
+        </div>
+      )}
       <header className="topbar">
         <div className="topbar-inner">
           <Link to="/" aria-label={`${APP_NAME} home`}><Logo /></Link>

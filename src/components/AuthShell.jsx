@@ -9,7 +9,7 @@ import { APP_NAME, STARTING_CASH } from "../config";
 /** Shared frame for the login and register pages. */
 export default function AuthShell({ title, subtitle, children, footer }) {
   const { theme, toggleTheme } = useTheme();
-  const { continueAsGuest } = useAuth();
+  const { offline } = useAuth();
 
   return (
     <div className="auth-page">
@@ -29,7 +29,7 @@ export default function AuthShell({ title, subtitle, children, footer }) {
           </p>
           <ul className="auth-points">
             <li>Paper trading only: no real money, no real orders</li>
-            <li>Separate practice portfolio for each account</li>
+            <li>Your portfolio is saved on the server: sign in from any browser</li>
             <li>Light and dark themes</li>
           </ul>
         </section>
@@ -37,14 +37,13 @@ export default function AuthShell({ title, subtitle, children, footer }) {
         <section className="card auth-card">
           <h2>{title}</h2>
           {subtitle && <p className="muted">{subtitle}</p>}
+          {offline && <p className="form-error">Can't reach the server. Start it with <code>npm run dev</code> and reload.</p>}
           {children}
-          <div className="auth-divider"><span>or</span></div>
-          <button type="button" className="btn btn-soft btn-block" onClick={continueAsGuest}>Continue as guest</button>
           {footer && <p className="auth-footer">{footer}</p>}
           <p className="auth-note">
             <ShieldCheck size={15} />
-            Accounts are stored only in this browser. Passwords are hashed, never saved as plain text,
-            but this is a practice app: don't reuse a password you use elsewhere.
+            Passwords are hashed on the server and never stored as plain text. This is a practice app,
+            so don't reuse a password you use elsewhere.
           </p>
         </section>
       </main>
