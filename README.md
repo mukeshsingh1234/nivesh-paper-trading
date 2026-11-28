@@ -6,12 +6,7 @@ virtual money, so nothing here is real or investment advice.
 
 ## Try it
 
-**Live test link:** https://a61a6c0ab25dee.app.lhr.life
-
-Create an account (any email and an 8+ character password) and start trading with
-₹1,00,000 of virtual money. This link is a temporary tunnel to the developer's
-computer, so it only works while that machine is running and it may change. For a
-permanent link, deploy your own copy:
+There is no permanent public link yet. Deploy your own copy in a few minutes:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mukeshsingh1234/nivesh-paper-trading)
 
