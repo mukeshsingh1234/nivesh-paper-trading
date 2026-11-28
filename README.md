@@ -4,6 +4,21 @@ A practice investing app for Indian stocks and mutual funds, with a Node.js
 backend and a SQLite database. Prices are simulated and every trade uses
 virtual money, so nothing here is real or investment advice.
 
+## Try it
+
+**Live test link:** https://a61a6c0ab25dee.app.lhr.life
+
+Create an account (any email and an 8+ character password) and start trading with
+₹1,00,000 of virtual money. This link is a temporary tunnel to the developer's
+computer, so it only works while that machine is running and it may change. For a
+permanent link, deploy your own copy:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mukeshsingh1234/nivesh-paper-trading)
+
+Sign in to Render with GitHub, press **Deploy**, and in a few minutes you get a URL
+like `https://nivesh-paper-trading.onrender.com`. On the free plan the database
+resets when the service restarts or sleeps; see `render.yaml` for a lasting setup.
+
 ## Run it
 
 Needs Node.js 22.13 or newer (SQLite is built in, so there's nothing else to install).
@@ -24,6 +39,7 @@ Delete that file to start over with no users. Environment variables:
 | `PORT` | `4000` | API port |
 | `DB_PATH` | `server/data/nivesh.db` | SQLite file (`:memory:` for a throwaway database) |
 | `NODE_ENV` | | Set to `production` to mark the session cookie `Secure` (needs HTTPS) |
+| `TRUST_PROXY` | `loopback` | Which proxy may set the visitor's address (`1` behind one load balancer, as on Render) |
 
 ## What you can do
 

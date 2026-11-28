@@ -27,9 +27,11 @@ const DIST = join(here, "..", "dist");
 
 const app = express();
 app.disable("x-powered-by");
-// Behind a tunnel or reverse proxy on this machine, take the visitor's address from
-// X-Forwarded-For, so rate limits count per visitor instead of one shared address.
-app.set("trust proxy", "loopback");
+// Take the visitor's address from X-Forwarded-For only when it was set by a proxy we
+// trust, so rate limits count per visitor. By default that's a proxy on this machine
+// (a tunnel); hosts like Render set TRUST_PROXY=1 for their one load balancer.
+const trustProxy = process.env.TRUST_PROXY;
+app.set("trust proxy", trustProxy ? (/^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy) : "loopback");
 app.use(express.json({ limit: "10kb" }));
 app.use(attachUser);
 app.use((_req, res, next) => {

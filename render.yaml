@@ -1,0 +1,24 @@
+# One-click deploy on Render (https://render.com): New > Blueprint, or the
+# "Deploy to Render" button in the README. Uses the free plan.
+#
+# Note: free Render services have no permanent disk. The SQLite database is
+# recreated when the service restarts or redeploys (and it sleeps after about
+# 15 minutes without visits), so demo accounts and trades may reset.
+# For data that lasts, use a paid plan and attach a disk at /var/data
+# (then set DB_PATH=/var/data/nivesh.db).
+services:
+  - type: web
+    name: nivesh-paper-trading
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
