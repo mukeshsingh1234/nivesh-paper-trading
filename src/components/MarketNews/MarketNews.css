@@ -1,0 +1,85 @@
+
+.market-news-section {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+.market-news-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.market-news-heading h2 {
+  font-size: 20px;
+  margin-bottom: 7px;
+}
+
+.market-news-heading p {
+  color: #888;
+  font-size: 13px;
+}
+
+.news-label {
+  background: #e9f8f2;
+  color: #00a878;
+  padding: 7px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.news-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.news-item {
+  padding: 18px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.news-item:last-child {
+  border-bottom: none;
+}
+
+.news-category {
+  color: #00a878;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.news-item h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.news-item p {
+  font-size: 13px;
+  color: #888;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.news-date {
+  color: #aaa;
+  font-size: 11px;
+}
+
+.news-disclaimer {
+  color: #999;
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .market-news-section {
+    padding: 18px;
+  }
+}

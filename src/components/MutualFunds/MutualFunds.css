@@ -1,0 +1,155 @@
+
+.mutual-funds-section {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+.mutual-funds-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.mutual-funds-heading h2 {
+  font-size: 20px;
+  margin-bottom: 7px;
+  color: #222;
+}
+
+.mutual-funds-heading p {
+  font-size: 13px;
+  color: #888;
+}
+
+.view-all-btn {
+  background: #e9f8f2;
+  color: #00a878;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.funds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.fund-card {
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 20px;
+  transition: 0.2s;
+}
+
+.fund-card:hover {
+  border-color: #00b386;
+  transform: translateY(-3px);
+}
+
+.fund-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.fund-icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e9f8f2;
+  color: #00a878;
+  border-radius: 9px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.fund-category {
+  background: #f3f4f6;
+  color: #666;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.fund-card h3 {
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 45px;
+  margin-bottom: 20px;
+}
+
+.fund-details {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.fund-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fund-details span {
+  color: #888;
+  font-size: 12px;
+}
+
+.fund-details strong {
+  font-size: 15px;
+}
+
+.fund-details .fund-returns {
+  color: #00a878;
+}
+
+.fund-risk {
+  color: #888;
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+
+.fund-risk strong {
+  color: #e58b24;
+}
+
+.invest-btn {
+  width: 100%;
+  background: #00b386;
+  color: white;
+  border: none;
+  padding: 11px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invest-btn:hover {
+  background: #009b74;
+}
+
+.funds-disclaimer {
+  margin-top: 16px;
+  color: #999;
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  .funds-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mutual-funds-section {
+    padding: 18px;
+  }
+}

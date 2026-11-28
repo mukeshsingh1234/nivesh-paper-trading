@@ -1,0 +1,39 @@
+
+.navigation-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.navigation-item {
+  background: transparent;
+  border: none;
+  color: #555555;
+  padding: 10px 15px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.navigation-item:hover {
+  color: #00a878;
+  background: #e9f8f2;
+}
+
+@media (max-width: 600px) {
+  .navigation-menu {
+    gap: 5px;
+    padding: 10px;
+  }
+
+  .navigation-item {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+}

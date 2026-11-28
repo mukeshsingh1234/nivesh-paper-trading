@@ -1,0 +1,129 @@
+
+.portfolio-section {
+  width: 100%;
+  margin-bottom: 35px;
+}
+
+.portfolio-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.portfolio-heading h2 {
+  font-size: 22px;
+  margin-bottom: 7px;
+  color: #222;
+}
+
+.portfolio-heading p {
+  font-size: 13px;
+  color: #888;
+}
+
+.portfolio-view-btn {
+  padding: 10px 17px;
+  border: 1px solid #00b386;
+  color: #00a878;
+  background: white;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.portfolio-view-btn:hover {
+  background: #e9f8f2;
+}
+
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.portfolio-card {
+  background: #fff;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  padding: 22px;
+  transition: 0.3s;
+}
+
+.portfolio-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.portfolio-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.portfolio-card-top span {
+  font-size: 13px;
+  color: #777;
+}
+
+.portfolio-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.portfolio-icon.blue {
+  color: #3984d6;
+  background: #eaf3ff;
+}
+
+.portfolio-icon.purple {
+  color: #8760d8;
+  background: #f1ebff;
+}
+
+.portfolio-icon.green {
+  color: #00a878;
+  background: #e7f8f0;
+}
+
+.portfolio-icon.orange {
+  color: #e69a35;
+  background: #fff4e5;
+}
+
+.portfolio-card h3 {
+  font-size: 25px;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 10px;
+}
+
+.portfolio-card p {
+  color: #999;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .portfolio-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .portfolio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portfolio-heading {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+}

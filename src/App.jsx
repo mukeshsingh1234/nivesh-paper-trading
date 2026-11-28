@@ -1,0 +1,64 @@
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import Layout from "./components/Layout";
+import { EmptyState } from "./components/ui";
+import { useAuth } from "./context/AuthContext";
+import { accountStorageKey } from "./lib/accounts";
+import { PortfolioProvider } from "./context/PortfolioContext";
+import Home from "./pages/Home";
+import Stocks from "./pages/Stocks";
+import StockDetail from "./pages/StockDetail";
+import MutualFunds from "./pages/MutualFunds";
+import FundDetail from "./pages/FundDetail";
+import Watchlist from "./pages/Watchlist";
+import Portfolio from "./pages/Portfolio";
+import Profile from "./pages/Profile";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+
+function NotFound() {
+  return (
+    <EmptyState title="Page not found">
+      <Link to="/" className="text-link">Go to Explore</Link>
+    </EmptyState>
+  );
+}
+
+/** Signed-in area: each user gets their own paper account; signed-out visitors go to the login page. */
+function SignedIn() {
+  const { user } = useAuth();
+  const location = useLocation();
+  if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
+  return (
+    <PortfolioProvider key={user.id} storageKey={accountStorageKey(user)}>
+      <Layout />
+    </PortfolioProvider>
+  );
+}
+
+/** Login and register pages; already signed-in users go straight to the app. */
+function SignedOut({ children }) {
+  const { user } = useAuth();
+  const location = useLocation();
+  if (user) return <Navigate to={location.state?.from?.pathname ?? "/"} replace />;
+  return children;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="login" element={<SignedOut><Login /></SignedOut>} />
+      <Route path="register" element={<SignedOut><Register /></SignedOut>} />
+      <Route element={<SignedIn />}>
+        <Route index element={<Home />} />
+        <Route path="stocks" element={<Stocks />} />
+        <Route path="stocks/:symbol" element={<StockDetail />} />
+        <Route path="mutual-funds" element={<MutualFunds />} />
+        <Route path="mutual-funds/:id" element={<FundDetail />} />
+        <Route path="watchlist" element={<Watchlist />} />
+        <Route path="portfolio" element={<Portfolio />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}

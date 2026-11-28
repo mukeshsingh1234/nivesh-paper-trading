@@ -1,0 +1,142 @@
+/* =========================================================
+   Theme tokens. Change colours here and the whole app follows.
+   ========================================================= */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #f0f2f7;
+  --surface-hover: #f6f7fb;
+  --border: #e4e7ee;
+  --border-strong: #cfd4df;
+
+  --text: #0f172a;
+  --text-2: #4b5468;
+  --text-3: #8790a3;
+
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef0ff;
+  --on-accent: #ffffff;
+
+  --up: #0e9f6e;
+  --up-soft: #e6f6ef;
+  --down: #e0464e;
+  --down-soft: #fdeced;
+  --warn: #c27c0e;
+  --warn-soft: #fdf3e1;
+
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-md: 0 8px 24px -8px rgb(15 23 42 / 0.14);
+  --shadow-lg: 0 18px 40px -12px rgb(15 23 42 / 0.22);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b0e15;
+  --surface: #131823;
+  --surface-2: #1a2030;
+  --surface-hover: #182030;
+  --border: #232a3a;
+  --border-strong: #343d52;
+
+  --text: #e8ebf3;
+  --text-2: #a5adc2;
+  --text-3: #6f7890;
+
+  --accent: #7c74ff;
+  --accent-hover: #918aff;
+  --accent-soft: #232347;
+  --on-accent: #ffffff;
+
+  --up: #2ccf85;
+  --up-soft: #12291f;
+  --down: #ff6970;
+  --down-soft: #331a1d;
+  --warn: #f0b44c;
+  --warn-soft: #2f2615;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 18px 40px -12px rgb(0 0 0 / 0.7);
+}
+
+:root {
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --page-width: 1200px;
+}
+
+/* =========================================================
+   Base
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

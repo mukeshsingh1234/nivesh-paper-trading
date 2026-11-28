@@ -1,0 +1,268 @@
+
+.watchlist-section {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+/* Heading */
+.watchlist-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.watchlist-heading h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #222222;
+  margin-bottom: 7px;
+}
+
+.watchlist-heading p {
+  color: #888888;
+  font-size: 13px;
+}
+
+.watchlist-count {
+  color: #00a878;
+  background: #e9f8f2;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Search */
+.watchlist-search {
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.watchlist-search input {
+  width: 100%;
+  height: 45px;
+  padding: 0 15px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  color: #333333;
+  background: #ffffff;
+  transition: border 0.2s ease;
+}
+
+.watchlist-search input:focus {
+  border-color: #00b386;
+}
+
+.watchlist-search input::placeholder {
+  color: #aaaaaa;
+}
+
+/* Search Results */
+.search-results {
+  background: #fbfbfb;
+  border: 1px solid #eeeeee;
+  border-radius: 8px;
+  padding: 5px 15px;
+  margin-bottom: 18px;
+}
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-result-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.search-result-item strong {
+  font-size: 13px;
+  color: #222222;
+}
+
+.search-result-item span {
+  color: #999999;
+  font-size: 11px;
+}
+
+.search-result-item button {
+  background: #e9f8f2;
+  color: #00a878;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.search-result-item button:hover {
+  background: #d4f2e6;
+}
+
+.no-results,
+.empty-watchlist {
+  padding: 25px 10px;
+  color: #999999;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* Watchlist Stock Items */
+.watchlist-list {
+  width: 100%;
+}
+
+.watchlist-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 18px 0;
+  border-bottom: 1px solid #eeeeee;
+  transition: background 0.2s ease;
+}
+
+.watchlist-item:last-child {
+  border-bottom: none;
+}
+
+.watchlist-stock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+
+.watchlist-stock-info strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222222;
+}
+
+.watchlist-stock-info span {
+  color: #999999;
+  font-size: 11px;
+}
+
+/* Stock Price */
+.watchlist-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.watchlist-price strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222222;
+}
+
+.watchlist-price span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.positive {
+  color: #00a878;
+}
+
+.negative {
+  color: #e05252;
+}
+
+/* Remove Button */
+.remove-watchlist-btn {
+  background: #fff0f0;
+  color: #e05252;
+  border: none;
+  padding: 9px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.remove-watchlist-btn:hover {
+  background: #ffe0e0;
+}
+
+/* Disclaimer */
+.watchlist-disclaimer {
+  margin-top: 16px;
+  color: #999999;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Tablet Responsive */
+@media (max-width: 900px) {
+  .watchlist-section {
+    padding: 20px;
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .watchlist-section {
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  .watchlist-heading {
+    gap: 10px;
+  }
+
+  .watchlist-heading h2 {
+    font-size: 18px;
+  }
+
+  .watchlist-heading p {
+    font-size: 12px;
+  }
+
+  .watchlist-count {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+
+  .watchlist-item {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .watchlist-stock-info {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .watchlist-price {
+    min-width: 90px;
+  }
+
+  .remove-watchlist-btn {
+    width: 100%;
+    padding: 10px;
+  }
+}
