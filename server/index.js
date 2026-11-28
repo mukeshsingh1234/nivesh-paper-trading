@@ -15,6 +15,7 @@ import {
   requireUser,
   sessionCookie,
 } from "./auth.js";
+import { mountDevtools } from "./devtools.js";
 import { engine } from "./engine.js";
 import { market } from "./market.js";
 import { loadAccount, updateAccount } from "./store.js";
@@ -105,6 +106,9 @@ app.post("/api/account/:action", requireUser, (req, res) => {
 });
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found." }));
+
+// Read-only database viewer at /dev (development only, this computer only).
+mountDevtools(app);
 
 // ---------- Built web app (npm run build), for running without Vite ----------
 if (existsSync(DIST)) {
