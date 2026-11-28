@@ -11,7 +11,12 @@ const MASKED = {
 
 const ROW_LIMIT = 200;
 
-const isLocal = (req) => ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress);
+const LOOPBACK = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
+
+/** Direct requests from this computer only. Anything relayed by a tunnel or proxy carries forwarding headers. */
+const isLocal = (req) =>
+  LOOPBACK.includes(req.socket.remoteAddress) &&
+  !req.headers["x-forwarded-for"] && !req.headers["cf-connecting-ip"] && !req.headers.forwarded;
 
 const tableNames = () =>
   db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((r) => r.name);

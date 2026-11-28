@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Briefcase, ChartLine, ChartPie, Compass, LogOut, Moon, Search, Star, Sun, UserRound, Wallet, WifiOff } from "lucide-react";
+import { Briefcase, ChartLine, ChartPie, Compass, LogOut, Moon, Palette, Search, Star, Sun, UserRound, Wallet, WifiOff } from "lucide-react";
 import { Logo, StockLogo } from "./ui";
 import { STOCKS } from "../data/stocks";
 import { usePortfolio } from "../context/PortfolioContext";
@@ -96,6 +96,7 @@ function UserMenu() {
             <small>{user.email}</small>
           </div>
           <Link to="/profile" className="menu-item" role="menuitem" onClick={() => setOpen(false)}><UserRound size={16} />Profile</Link>
+          <Link to="/profile#appearance" className="menu-item" role="menuitem" onClick={() => setOpen(false)}><Palette size={16} />Appearance</Link>
           <button className="menu-item" role="menuitem" onClick={logout}><LogOut size={16} />Sign out</button>
         </div>
       )}

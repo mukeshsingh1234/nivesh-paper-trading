@@ -1,9 +1,11 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { LogOut, Trash2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { usePortfolio } from "../context/PortfolioContext";
 import { useToast } from "../context/ToastContext";
 import usePortfolioSummary from "../hooks/usePortfolioSummary";
+import AppearancePicker from "../components/AppearancePicker";
 import { formatINR } from "../lib/format";
 
 export default function Profile() {
@@ -11,6 +13,12 @@ export default function Profile() {
   const { orders, sips, alerts, watchlist } = usePortfolio();
   const summary = usePortfolioSummary();
   const showToast = useToast();
+  const { hash } = useLocation();
+
+  // The menu's "Appearance" link points at #appearance; scroll there.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [hash]);
 
   const remove = async () => {
     if (!window.confirm("Delete your account and its practice portfolio? This can't be undone.")) return;
@@ -52,6 +60,11 @@ export default function Profile() {
             <div key={label}><span className="muted-label">{label}</span><strong className="num">{value}</strong></div>
           ))}
         </div>
+      </section>
+
+      <section className="card" id="appearance">
+        <h2 className="card-title">Appearance</h2>
+        <AppearancePicker />
       </section>
 
       <section className="card">
